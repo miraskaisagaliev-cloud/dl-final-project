@@ -1,0 +1,36 @@
+id,file,true,pred,conf,scratch_pred,cause
+192,milky_way_043.jpg,milkyway,snickers,0.995,milkyway,похожий класс (Milky Way ~ Snickers)
+18,kinder_bueno_019.jpg,kinderbueno,mars,0.994,twix,"вариант упаковки (Dark, нет в train)"
+23,kinder_bueno_024.jpg,kinderbueno,mars,0.953,kinderbueno,"вариант упаковки (Dark, нет в train)"
+197,milky_way_048.jpg,milkyway,snickers,0.949,snickers,похожий класс (Milky Way ~ Snickers)
+199,milky_way_050.jpg,milkyway,snickers,0.933,snickers,похожий класс (Milky Way ~ Snickers)
+176,milky_way_027.jpg,milkyway,snickers,0.931,snickers,похожий класс (Milky Way ~ Snickers)
+196,milky_way_047.jpg,milkyway,snickers,0.927,snickers,похожий класс (Milky Way ~ Snickers)
+20,kinder_bueno_021.jpg,kinderbueno,mars,0.903,mars,"вариант упаковки (Dark, нет в train)"
+38,kinder_bueno_039.jpg,kinderbueno,twix,0.894,kitkat,малый объект
+189,milky_way_040.jpg,milkyway,snickers,0.887,milkyway,похожий класс (Milky Way ~ Snickers)
+22,kinder_bueno_023.jpg,kinderbueno,mars,0.875,twix,"вариант упаковки (Dark, нет в train)"
+247,mms_048.jpg,mms,skittles,0.857,mars,похожий класс
+311,snickers_012.jpg,snickers,mars,0.855,twix,вариант упаковки и обрезка кадра
+177,milky_way_028.jpg,milkyway,snickers,0.816,snickers,похожий класс (Milky Way ~ Snickers)
+198,milky_way_049.jpg,milkyway,snickers,0.806,snickers,похожий класс (Milky Way ~ Snickers)
+95,kitkat_046.jpg,kitkat,mars,0.779,kitkat,похожий класс
+157,milky_way_008.jpg,milkyway,snickers,0.753,milkyway,похожий класс (Milky Way ~ Snickers)
+242,mms_043.jpg,mms,twix,0.734,twix,уточнить
+384,twix_035.jpg,twix,mars,0.73,twix,ракурс
+159,milky_way_010.jpg,milkyway,snickers,0.713,snickers,похожий класс (Milky Way ~ Snickers)
+0,kinder_bueno_001.jpg,kinderbueno,twix,0.669,kinderbueno,уточнить
+21,kinder_bueno_022.jpg,kinderbueno,mars,0.639,twix,"вариант упаковки (Dark, нет в train)"
+94,kitkat_045.jpg,kitkat,mars,0.598,twix,уточнить
+171,milky_way_022.jpg,milkyway,snickers,0.594,snickers,похожий класс (Milky Way ~ Snickers)
+339,snickers_040.jpg,snickers,mms,0.548,twix,вариант упаковки (creamy)
+186,milky_way_037.jpg,milkyway,snickers,0.537,snickers,похожий класс (Milky Way ~ Snickers)
+248,mms_049.jpg,mms,skittles,0.525,mars,похожий класс
+190,milky_way_041.jpg,milkyway,snickers,0.513,snickers,похожий класс (Milky Way ~ Snickers)
+240,mms_041.jpg,mms,milkyway,0.506,skittles,ракурс
+342,snickers_043.jpg,snickers,mars,0.502,twix,ракурс
+180,milky_way_031.jpg,milkyway,snickers,0.49,snickers,похожий класс (Milky Way ~ Snickers)
+337,snickers_038.jpg,snickers,mars,0.418,mars,вариант упаковки (creamy)
+285,skittles_036.jpg,skittles,mars,0.38,skittles,похожий класс
+391,twix_042.jpg,twix,mars,0.363,twix,малый объект
+2,kinder_bueno_003.jpg,kinderbueno,mars,0.35,kinderbueno,уточнить
