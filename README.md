@@ -37,7 +37,7 @@ Bounty and Nutella B-ready are **not** classes. Open Food Facts had too few usab
 ### OOD set (unknown packages, exploratory)
 - `data/ood/bounty/` (35 phone photos) and `data/ood/nutella_bready/` (20 phone photos). Manifest files list path, brand and date.
 - Bounty was committed before training. Nutella B-ready was added after training but before any model was run on it; models never saw it and no threshold was chosen on it.
-- Metric: share of unknown packages rejected at the validation-chosen threshold.
+- Metric: share of unknown packages accepted (confidence above the validation-chosen threshold); lower is better.
 
 ## Labeling rules
 - One sealed, undamaged package per photo; no objects of other classes in frame.
@@ -59,7 +59,7 @@ Bounty and Nutella B-ready are **not** classes. Open Food Facts had too few usab
 - Learning rate chosen on validation macro-F1 (seed 42) from {1e-4, 3e-4, 1e-3}; the final runs use seeds 42, 43, 44.
 - Grid-extension rule (introduced after seeing the grids of the exploratory models, validation only): if the best lr is at the upper edge and F1 grew by more than 0.02 over the previous value, try lr x3 (max 1e-2). It was triggered for EfficientNet-B0 and MobileNetV3 from scratch (3e-3 was worse); applied retrospectively to ResNet-18 it would not have changed any choice.
 - Selected lr: ResNet-18 fine-tuned 1e-4, scratch 3e-4; EfficientNet-B0 1e-4 / 1e-3; MobileNetV3 3e-4 / 1e-3; ConvNeXt-Tiny 3e-4 / 1e-3.
-- Early pilot runs and lr tuning runs are kept in `experiment_log.csv`; pilots are marked as trial runs and are not part of the final comparison.
+- Early pilot runs and lr tuning runs are kept in `results/experiment_log.csv`; pilots are marked as trial runs and are not part of the final comparison.
 
 ## Calibration and selective prediction (validation only)
 - Temperature T fitted by NLL on validation logits of each model and seed. ECE (15 bins) before and after.
@@ -76,7 +76,6 @@ Bounty and Nutella B-ready are **not** classes. Open Food Facts had too few usab
 
 The validation set has 233 images, so one error changes macro-F1 by about 0.004. Same-seed runs on a GPU are not bit-identical (e.g. EfficientNet-B0 scratch seed 42 gave 0.8814 in the lr grid and 0.9168 in the final run).
 
-## Reproduce
 ## Reproduce
 - Hardware: Google Colab, Tesla T4. Exact package versions: `requirements.txt` and `environment.json`. Seeds: 42, 43, 44 (global seed 42 for the data split).
 - **Numbers in this README** (needs no GPU, about 1 minute): open `reproduce.ipynb` in Colab and run all cells. It reads `predictions/*.csv` and recomputes macro-F1, domain drop with paired bootstrap CI (2000 iterations, seed 0), ECE before/after temperature scaling, coverage/selective accuracy and the OOD check. Outputs are saved to `results/reproduced_*.csv`.
@@ -129,7 +128,7 @@ The scratch model rejects most unknown packages mainly because it is rarely conf
 Gallery of errors grouped by cause: `results/figures/gallery_page_1-3.png`, list of errors `results/errors_resnet18_ft_seed42.csv`, Grad-CAM `results/figures/fig7_gradcam_errors.png` [TODO: adjust names].
 
 ## Negative result
-Confidence-based abstention and temperature scaling did not protect the model under shift.
+Confidence-based abstention helps on known classes but does not protect against unknown packages, and temperature scaling does not transfer reliably to phone photos.
 1. Temperature fitted on validation does not transfer to phone photos: for ResNet-18 fine-tuned the phone ECE goes from 0.0474 to 0.0567 after scaling (scratch improves from 0.0848 to 0.0689, but the sign is not stable across models, see `reproduced_calibration.csv`).
 2. The threshold lets many unknown packages through: fine-tuned ResNet-18 accepts about 38% of Bounty and Nutella photos with confidence above the threshold; ConvNeXt-T fine-tuned (best accuracy) accepts 47% of Bounty photos.
 3. Scratch training of ConvNeXt-T fails: validation 0.62, phone 0.30, and its threshold (0.91) is never reached, so it abstains on every phone photo.
@@ -142,5 +141,4 @@ Likely reason: max-softmax confidence does not measure distance from the trainin
 - OOD check covers only two unseen brands.
 
 ## AI-use statement
-## AI-use statement
-I used a chat-based AI assistant to explain concepts, debug code, suggest code snippets. I did not use coding agents or any tool that edits the repository. All code was run by me in Colab, every number in this README was recomputed from the saved predictions (`reproduce.ipynb`), and I verified the AI output and understand every line I submit.
+I used a chat-based AI assistant (Perplexity) to explain concepts, debug code, suggest code snippets. I did not use coding agents or any tool that edits the repository. All code was run by me in Colab, every number in this README was recomputed from the saved predictions (`reproduce.ipynb`), and I verified the AI output and understand every line I submit.
