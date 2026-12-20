@@ -48,7 +48,7 @@ Bounty and Nutella B-ready are **not** classes. Open Food Facts had too few usab
 ### Labeled examples
 | file | label | why ambiguous |
 |---|---|---|
-| data/test/skittles/skittles_0xx.jpg | skittles | yellow, resembles M&M's |
+| data/test/skittles/skittles_036.jpg | skittles | yellow, resembles M&M's |
 | data/test/snickers/snickers_0xx.jpg | snickers | resembles mini Twix |
 
 ## Models and training
