@@ -1,0 +1,28 @@
+{
+  "image_size": 224,
+  "batch_size": 32,
+  "epochs": 30,
+  "optimizer": "AdamW",
+  "weight_decay": 0.0001,
+  "scheduler": "CosineAnnealingLR",
+  "loss": "CrossEntropy with class weights (inverse frequency)",
+  "train_aug": "RandomResizedCrop(224, scale 0.6-1.0), RandomRotation(10), ColorJitter(0.3, 0.3, 0.3, 0.05)",
+  "eval_transform": "Resize(256), CenterCrop(224)",
+  "model_selection": "best validation macro-F1 epoch",
+  "learning_rates": {
+    "finetune": 0.0001,
+    "scratch": 0.0003,
+    "convnext_finetune": 0.0003,
+    "convnext_scratch": 0.001,
+    "effb0_finetune": 0.0001,
+    "effb0_scratch": 0.001,
+    "mnv3_finetune": 0.0003,
+    "mnv3_scratch": 0.001
+  },
+  "lr_grid": [
+    0.0001,
+    0.0003,
+    0.001,
+    "x3 extension if best at edge"
+  ]
+}

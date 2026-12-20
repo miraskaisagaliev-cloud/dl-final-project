@@ -1,0 +1,10 @@
+{
+  "finetune": 0.0001,
+  "scratch": 0.0003,
+  "convnext_finetune": 0.0003,
+  "convnext_scratch": 0.001,
+  "effb0_finetune": 0.0001,
+  "effb0_scratch": 0.001,
+  "mnv3_finetune": 0.0003,
+  "mnv3_scratch": 0.001
+}
