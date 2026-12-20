@@ -11,10 +11,17 @@ How much does an image classifier lose when it moves from web images to real pho
 
 ## Main comparison (fixed before the test run)
 - ResNet-18 fine-tuned (lr 1e-4) vs ResNet-18 from scratch (lr 3e-4), 30 epochs, seeds 42, 43, 44.
-- Metric: macro-F1 on the 400 phone photos, mean and standard deviation over seeds.
+- Metric: macro-F1 on the 400 phone photos, mean and standard deviation over seeds (sample std, ddof=1).
 - CI: paired bootstrap over the same phone photos.
 - Domain drop: validation macro-F1 minus phone macro-F1, one 95% CI; validation and phone sets are resampled independently in each bootstrap iteration.
 - Everything else (EfficientNet-B0, MobileNetV3-Large, ConvNeXt-Tiny, OOD sets) is exploratory and reported separately.
+
+## Repository layout
+- `data/` : training/validation metadata and images (`data/train/`), own phone test set (`data/test/`), unknown packages (`data/ood/`).
+- `predictions/` : saved logits of every model and seed on validation, phone test and OOD photos (CSV).
+- `results/` : experiment log, tables, figures, error list, files recomputed by `reproduce.ipynb`.
+- `configs/` : final learning rates and training configuration. `requirements.txt`, `environment.json` : environment.
+- `dl_main.ipynb` : training and evaluation code. `reproduce.ipynb` : recomputes the numbers of this README. `demo.ipynb`, `demo.py` : inference demo.
 
 ## Classes (8)
 snickers, mars, kinder_bueno, milky_way, kitkat, twix, mms, skittles.
@@ -24,6 +31,7 @@ Bounty and Nutella B-ready are **not** classes. Open Food Facts had too few usab
 ## Data
 ### Training/validation (web)
 - Source: Open Food Facts (product images, cited per row in `data/train/meta_clean_split.csv`: url, sha256, barcode group, author, license). Licenses: CC BY-SA (images), ODbL (database).
+- Pretrained weights: torchvision ImageNet-1k weights (ResNet-18, EfficientNet-B0, MobileNetV3-Large, ConvNeXt-Tiny).
 - Wikimedia was tried but not used.
 - Manual review removed bad photos. Exact duplicates removed by sha256.
 - Split: by barcode group within each class, seed 42, ~25% of groups to validation, so photos of one product never appear in both splits.
@@ -41,7 +49,7 @@ Bounty and Nutella B-ready are **not** classes. Open Food Facts had too few usab
 
 ## Labeling rules
 - One sealed, undamaged package per photo; no objects of other classes in frame.
-- Label = the product on the package.
+- Label = the product on the package. Ambiguous cases are decided by the product name printed on the package, not by color or shape.
 - Hard cases added deliberately: yellow Skittles (look-alike of yellow M&M's), a Snickers variant similar to mini Twix.
 - No faces, plates, receipts or personal data.
 
@@ -76,14 +84,6 @@ Bounty and Nutella B-ready are **not** classes. Open Food Facts had too few usab
 
 The validation set has 233 images, so one error changes macro-F1 by about 0.004. Same-seed runs on a GPU are not bit-identical (e.g. EfficientNet-B0 scratch seed 42 gave 0.8814 in the lr grid and 0.9168 in the final run).
 
-## Reproduce
-- Hardware: Google Colab, Tesla T4. Exact package versions: `requirements.txt` and `environment.json`. Seeds: 42, 43, 44 (global seed 42 for the data split).
-- **Numbers in this README** (needs no GPU, about 1 minute): open `reproduce.ipynb` in Colab and run all cells. It reads `predictions/*.csv` and recomputes macro-F1, domain drop with paired bootstrap CI (2000 iterations, seed 0), ECE before/after temperature scaling, coverage/selective accuracy and the OOD check. Outputs are saved to `results/reproduced_*.csv`.
-- **Inference demo** (needs weights from Drive): open `demo.ipynb` in Colab and run all cells, or `python demo.py path/to/photo.jpg` (without arguments it starts a Gradio UI).
-- **Training:** `dl_main.ipynb`. Blocks marked "do not rerun" were already executed; their results are in `results/experiment_log.csv` and `predictions/`. GPU runs with the same seed are not bit-identical (see above).
-- Trained weights (64 checkpoints, all models and seeds): [https://drive.google.com/drive/folders/1GclVcModdj-JoB1_eyEXOmbBOJB6DyLz?usp=drive_link]. The demo uses `finetune_seed42_lr0.0001.pt` (ResNet-18 fine-tuned, seed 42).
-- Experiment log of all runs, including trials and lr-grid runs: `results/experiment_log.csv`.
-
 ## Results (phone test set, 400 photos, evaluated once)
 Macro-F1, mean ± std over seeds 42, 43, 44. Domain drop = validation minus phone macro-F1, 95% CI from a bootstrap that resamples validation and phone sets independently (2000 iterations).
 
@@ -114,7 +114,11 @@ Temperature scaling helps on validation, where T was fitted, but not consistentl
 | fine-tuned | 0.70 | 0.910 | 0.931 | 0.893 |
 | scratch | 0.92 | 0.422 | 0.974 | 0.757 |
 
-Coverage-accuracy curves: `results/figures/`. 
+Coverage-accuracy curves are in `results/figures/`.
+
+**H2 (partly supported).** Without abstention (coverage 1.0) the fine-tuned model is far more accurate (0.893 vs 0.757). At the thresholds chosen on validation the two models work at very different operating points: fine-tuned keeps 91% of the photos at 0.931 accuracy, scratch keeps only 42% at 0.974. So the scratch model reaches a higher accuracy on accepted photos only by rejecting most of the test set. A comparison at identical coverage is read from the coverage-accuracy figure and is not tabulated here.
+
+The 0.99 accuracy target used to pick the threshold on validation is not reached on phone photos (0.931 for fine-tuned), so the threshold gives less protection under shift than it promises.
 
 ### OOD check (unknown packages accepted at the validation-chosen threshold; mean ± std over seeds)
 | ResNet-18 | Bounty (35) | Nutella B-ready (20) |
@@ -125,20 +129,30 @@ Coverage-accuracy curves: `results/figures/`.
 The scratch model rejects most unknown packages mainly because it is rarely confident at all (phone coverage 0.42), not because it recognises them as unknown. With 55 photos and large seed spread, treat this as an observation, not an estimate.
 
 ### Failure analysis
-Gallery of errors grouped by cause: `results/figures/gallery_page_1-3.png`, list of errors `results/errors_resnet18_ft_seed42.csv`, Grad-CAM `results/figures/fig7_gradcam_errors.png`.
+Gallery of errors grouped by cause: `results/figures/gallery_page_1`, `gallery_page_2`, `gallery_page_3`; list of errors `results/errors_resnet18_ft_seed42.csv`; Grad-CAM of errors `results/figures/fig7_gradcam_errors`.
 
 ## Negative result
 Confidence-based abstention helps on known classes but does not protect against unknown packages, and temperature scaling does not transfer reliably to phone photos.
-1. Temperature fitted on validation does not transfer to phone photos: for ResNet-18 fine-tuned the phone ECE goes from 0.0474 to 0.0567 after scaling (scratch improves from 0.0848 to 0.0689, but the sign is not stable across models, see `reproduced_calibration.csv`).
+1. Temperature fitted on validation does not transfer to phone photos: for ResNet-18 fine-tuned the phone ECE goes from 0.0474 to 0.0567 after scaling (scratch improves from 0.0848 to 0.0689, but the sign is not stable across models, see `results/reproduced_calibration.csv`).
 2. The threshold lets many unknown packages through: fine-tuned ResNet-18 accepts about 38% of Bounty and Nutella photos with confidence above the threshold; ConvNeXt-T fine-tuned (best accuracy) accepts 47% of Bounty photos.
 3. Scratch training of ConvNeXt-T fails: validation 0.62, phone 0.30, and its threshold (0.91) is never reached, so it abstains on every phone photo.
+
 Likely reason: max-softmax confidence does not measure distance from the training classes, and a temperature fitted on web images reflects web-image difficulty, not phone-photo difficulty.
+
+## Reproduce
+- Hardware: Google Colab, Tesla T4. Exact package versions: `requirements.txt` and `environment.json`. Seeds: 42, 43, 44 (global seed 42 for the data split).
+- **Numbers in this README** (no GPU, about 1 minute): open `reproduce.ipynb` in Colab and run all cells. It reads `predictions/*.csv` and recomputes macro-F1, domain drop with paired bootstrap CI (2000 iterations, seed 0), ECE before/after temperature scaling, coverage and selective accuracy, and the OOD check. Outputs are saved to `results/reproduced_*.csv`.
+- **Inference demo:** open `demo.ipynb` in Colab and run all cells (it mounts Google Drive and expects the weights there), or run `python demo.py path/to/photo.jpg` locally (without arguments it starts a Gradio UI). Outside the author's Drive: download `finetune_seed42_lr0.0001.pt` from the weights folder below and save it as `weights/resnet18_finetune_seed42.pt`.
+- **Training:** `dl_main.ipynb`. Blocks marked "do not rerun" were already executed; their results are in `results/experiment_log.csv` and `predictions/`. GPU runs with the same seed are not bit-identical (see above).
+- Trained weights (64 checkpoints, all models and seeds): [Google Drive folder](https://drive.google.com/drive/folders/1GclVcModdj-JoB1_eyEXOmbBOJB6DyLz?usp=drive_link). The demo uses `finetune_seed42_lr0.0001.pt` (ResNet-18 fine-tuned, seed 42).
+- Experiment log of all runs, including trials and lr-grid runs: `results/experiment_log.csv`.
 
 ## Limitations
 - Test photos are cleaner than real shelf photos (one package, no occlusion) and partly adversarial.
 - Validation is small (233 images) and the test photos come from 4 stores and one phone.
+- Bootstrap resamples photos, not stores or seeds; photos from one store are correlated, so the CIs are likely somewhat optimistic.
 - Scratch models are unstable across seeds; some (ConvNeXt, MobileNetV3) barely train on 702 images.
 - OOD check covers only two unseen brands.
 
 ## AI-use statement
-I used a chat-based AI assistant (Perplexity) to explain concepts, debug code, suggest code snippets. I did not use coding agents or any tool that edits the repository. All code was run by me in Colab, every number in this README was recomputed from the saved predictions (`reproduce.ipynb`), and I verified the AI output and understand every line I submit.
+I used a chat-based AI assistant (Perplexity) to explain concepts, debug code, suggest code snippets, I did not use coding agents or any tool that edits the repository. All code was run by me in Colab, every number in this README was recomputed from the saved predictions (`reproduce.ipynb`), and I verified the AI output and understand every line I submit.
