@@ -77,18 +77,63 @@ Bounty and Nutella B-ready are **not** classes. Open Food Facts had too few usab
 The validation set has 233 images, so one error changes macro-F1 by about 0.004. Same-seed runs on a GPU are not bit-identical (e.g. EfficientNet-B0 scratch seed 42 gave 0.8814 in the lr grid and 0.9168 in the final run).
 
 ## Reproduce
-- Hardware: Google Colab, Tesla T4. Versions: torch 2.14.1, torchvision 0.29.1, scikit-learn 1.6.1, Python 3.13.18.
-- Seeds: 42, 43, 44 (global seed 42 for the data split).
-- Run `dl_main.ipynb` top to bottom in Colab with a T4 GPU (blocks marked "do not rerun" were already executed; their results are in `experiment_log.csv` and `outputs/preds/`).
-- `requirements.txt`: [TODO: pin versions]
-- Inference demo: [TODO: `python predict.py path/to/photo.jpg`]
-- Trained weights: [TODO: link]
+## Reproduce
+- Hardware: Google Colab, Tesla T4. Exact package versions: `requirements.txt` and `environment.json`. Seeds: 42, 43, 44 (global seed 42 for the data split).
+- **Numbers in this README** (needs no GPU, about 1 minute): open `reproduce.ipynb` in Colab and run all cells. It reads `predictions/*.csv` and recomputes macro-F1, domain drop with paired bootstrap CI (2000 iterations, seed 0), ECE before/after temperature scaling, coverage/selective accuracy and the OOD check. Outputs are saved to `results/reproduced_*.csv`.
+- **Inference demo** (needs weights from Drive): open `demo.ipynb` in Colab and run all cells, or `python demo.py path/to/photo.jpg` (without arguments it starts a Gradio UI).
+- **Training:** `dl_main.ipynb`. Blocks marked "do not rerun" were already executed; their results are in `results/experiment_log.csv` and `predictions/`. GPU runs with the same seed are not bit-identical (see above).
+- Trained weights (64 checkpoints, all models and seeds): [Google Drive link]. The demo uses `finetune_seed42_lr0.0001.pt` (ResNet-18 fine-tuned, seed 42).
+- Experiment log of all runs, including trials and lr-grid runs: `results/experiment_log.csv`.
 
-## Results (phone test set, evaluated once)
-[TODO after the test run]
+## Results (phone test set, 400 photos, evaluated once)
+Macro-F1, mean ± std over seeds 42, 43, 44. Domain drop = validation minus phone macro-F1, 95% CI from a bootstrap that resamples validation and phone sets independently (2000 iterations).
+
+| Model | Validation | Phone | Drop [95% CI] |
+|---|---|---|---|
+| ResNet-18 fine-tuned | 0.973 ± 0.002 | 0.888 ± 0.022 | 0.085 [0.053; 0.118] |
+| ResNet-18 scratch | 0.915 ± 0.006 | 0.757 ± 0.073 | 0.159 [0.109; 0.208] |
+| EfficientNet-B0 fine-tuned | 0.981 ± 0.006 | 0.908 ± 0.019 | 0.073 [0.045; 0.103] |
+| EfficientNet-B0 scratch | 0.866 ± 0.045 | 0.737 ± 0.045 | 0.129 [0.081; 0.176] |
+| MobileNetV3 fine-tuned | 0.977 ± 0.008 | 0.898 ± 0.041 | 0.078 [0.049; 0.107] |
+| MobileNetV3 scratch | 0.740 ± 0.034 | 0.603 ± 0.037 | 0.137 [0.069; 0.193] |
+| ConvNeXt-T fine-tuned | 0.981 ± 0.003 | 0.987 ± 0.008 | -0.006 [-0.023; 0.010] |
+| ConvNeXt-T scratch | 0.621 ± 0.028 | 0.302 ± 0.029 | 0.319 [0.249; 0.383] |
+
+**Main comparison (H1).** On the same 400 phone photos, ResNet-18 fine-tuned beats scratch by +0.132 macro-F1 (95% paired bootstrap CI [+0.101; +0.164]). Fine-tuned loses 0.085 from validation to phone, scratch loses 0.159. H1 is supported. The fine-tuned model is better for all four architectures (differences +0.171, +0.297, +0.687 for EfficientNet-B0, MobileNetV3, ConvNeXt-T; all CIs exclude 0). ConvNeXt-T fine-tuned shows no measurable drop.
+
+### Calibration (ECE, 15 bins, T fitted on validation only; mean over seeds)
+| ResNet-18 | Val before | Val after | Phone before | Phone after |
+|---|---|---|---|---|
+| fine-tuned | 0.0244 | 0.0187 | 0.0474 | 0.0567 |
+| scratch | 0.0452 | 0.0421 | 0.0848 | 0.0689 |
+
+Temperature scaling helps on validation, where T was fitted, but not consistently on phone photos: for fine-tuned ResNet-18 phone ECE rises. Accuracy and macro-F1 do not change with T. Other architectures: `results/reproduced_calibration.csv`.
+
+### Selective prediction (phone, validation-chosen threshold, mean over seeds)
+| ResNet-18 | Mean threshold | Coverage | Accuracy on accepted | Accuracy without abstention |
+|---|---|---|---|---|
+| fine-tuned | 0.70 | 0.910 | 0.931 | 0.893 |
+| scratch | 0.92 | 0.422 | 0.974 | 0.757 |
+
+Coverage-accuracy curves: `results/figures/` [TODO: file name]. **H2:** [TODO: state from the curve whether fine-tuned has higher accuracy than scratch at the same coverage, with numbers at 2-3 coverage levels].
+
+### OOD check (unknown packages accepted at the validation-chosen threshold; mean ± std over seeds)
+| ResNet-18 | Bounty (35) | Nutella B-ready (20) |
+|---|---|---|
+| fine-tuned | 0.38 ± 0.27 | 0.38 ± 0.23 |
+| scratch | 0.01 ± 0.02 | 0.03 ± 0.03 |
+
+The scratch model rejects most unknown packages mainly because it is rarely confident at all (phone coverage 0.42), not because it recognises them as unknown. With 55 photos and large seed spread, treat this as an observation, not an estimate.
+
+### Failure analysis
+Gallery of errors grouped by cause: `results/figures/gallery_page_1-3.png`, list of errors `results/errors_resnet18_ft_seed42.csv`, Grad-CAM `results/figures/fig7_gradcam_errors.png` [TODO: adjust names].
 
 ## Negative result
-[TODO]
+Confidence-based abstention and temperature scaling did not protect the model under shift.
+1. Temperature fitted on validation does not transfer to phone photos: for ResNet-18 fine-tuned the phone ECE goes from 0.0474 to 0.0567 after scaling (scratch improves from 0.0848 to 0.0689, but the sign is not stable across models, see `reproduced_calibration.csv`).
+2. The threshold lets many unknown packages through: fine-tuned ResNet-18 accepts about 38% of Bounty and Nutella photos with confidence above the threshold; ConvNeXt-T fine-tuned (best accuracy) accepts 47% of Bounty photos.
+3. Scratch training of ConvNeXt-T fails: validation 0.62, phone 0.30, and its threshold (0.91) is never reached, so it abstains on every phone photo.
+Likely reason: max-softmax confidence does not measure distance from the training classes, and a temperature fitted on web images reflects web-image difficulty, not phone-photo difficulty.
 
 ## Limitations
 - Test photos are cleaner than real shelf photos (one package, no occlusion) and partly adversarial.
@@ -97,4 +142,5 @@ The validation set has 233 images, so one error changes macro-F1 by about 0.004.
 - OOD check covers only two unseen brands.
 
 ## AI-use statement
-[TODO at the end]
+## AI-use statement
+I used a chat-based AI assistant to explain concepts, debug code, suggest code snippets. I did not use coding agents or any tool that edits the repository. All code was run by me in Colab, every number in this README was recomputed from the saved predictions (`reproduce.ipynb`), and I verified the AI output and understand every line I submit.
