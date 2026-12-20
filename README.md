@@ -81,7 +81,7 @@ The validation set has 233 images, so one error changes macro-F1 by about 0.004.
 - **Numbers in this README** (needs no GPU, about 1 minute): open `reproduce.ipynb` in Colab and run all cells. It reads `predictions/*.csv` and recomputes macro-F1, domain drop with paired bootstrap CI (2000 iterations, seed 0), ECE before/after temperature scaling, coverage/selective accuracy and the OOD check. Outputs are saved to `results/reproduced_*.csv`.
 - **Inference demo** (needs weights from Drive): open `demo.ipynb` in Colab and run all cells, or `python demo.py path/to/photo.jpg` (without arguments it starts a Gradio UI).
 - **Training:** `dl_main.ipynb`. Blocks marked "do not rerun" were already executed; their results are in `results/experiment_log.csv` and `predictions/`. GPU runs with the same seed are not bit-identical (see above).
-- Trained weights (64 checkpoints, all models and seeds): [Google Drive link]. The demo uses `finetune_seed42_lr0.0001.pt` (ResNet-18 fine-tuned, seed 42).
+- Trained weights (64 checkpoints, all models and seeds): [https://drive.google.com/drive/folders/1GclVcModdj-JoB1_eyEXOmbBOJB6DyLz?usp=drive_link]. The demo uses `finetune_seed42_lr0.0001.pt` (ResNet-18 fine-tuned, seed 42).
 - Experiment log of all runs, including trials and lr-grid runs: `results/experiment_log.csv`.
 
 ## Results (phone test set, 400 photos, evaluated once)
@@ -114,7 +114,7 @@ Temperature scaling helps on validation, where T was fitted, but not consistentl
 | fine-tuned | 0.70 | 0.910 | 0.931 | 0.893 |
 | scratch | 0.92 | 0.422 | 0.974 | 0.757 |
 
-Coverage-accuracy curves: `results/figures/` [TODO: file name]. **H2:** [TODO: state from the curve whether fine-tuned has higher accuracy than scratch at the same coverage, with numbers at 2-3 coverage levels].
+Coverage-accuracy curves: `results/figures/`. 
 
 ### OOD check (unknown packages accepted at the validation-chosen threshold; mean ± std over seeds)
 | ResNet-18 | Bounty (35) | Nutella B-ready (20) |
@@ -125,7 +125,7 @@ Coverage-accuracy curves: `results/figures/` [TODO: file name]. **H2:** [TODO: s
 The scratch model rejects most unknown packages mainly because it is rarely confident at all (phone coverage 0.42), not because it recognises them as unknown. With 55 photos and large seed spread, treat this as an observation, not an estimate.
 
 ### Failure analysis
-Gallery of errors grouped by cause: `results/figures/gallery_page_1-3.png`, list of errors `results/errors_resnet18_ft_seed42.csv`, Grad-CAM `results/figures/fig7_gradcam_errors.png` [TODO: adjust names].
+Gallery of errors grouped by cause: `results/figures/gallery_page_1-3.png`, list of errors `results/errors_resnet18_ft_seed42.csv`, Grad-CAM `results/figures/fig7_gradcam_errors.png`.
 
 ## Negative result
 Confidence-based abstention helps on known classes but does not protect against unknown packages, and temperature scaling does not transfer reliably to phone photos.
