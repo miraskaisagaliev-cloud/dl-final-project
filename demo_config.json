@@ -1,0 +1,15 @@
+{
+  "classes": [
+    "kinderbueno",
+    "kitkat",
+    "mars",
+    "milkyway",
+    "mms",
+    "skittles",
+    "snickers",
+    "twix"
+  ],
+  "weights": "weights/resnet18_finetune_seed42.pt",
+  "T": 0.672,
+  "threshold": 0.475
+}

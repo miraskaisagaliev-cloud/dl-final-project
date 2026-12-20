@@ -1,0 +1,21 @@
+{
+  "python": "3.13.18",
+  "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+  "device_now": "cpu",
+  "packages": [
+    "torch==2.14.1+cpu",
+    "torchvision==0.29.1+cpu",
+    "scikit-learn==1.6.1",
+    "numpy==2.4.6",
+    "pandas==2.2.3",
+    "pillow==13.0.0",
+    "matplotlib==3.10.0",
+    "gradio==6.33.1"
+  ],
+  "global_seed": 42,
+  "seeds_main_comparison": [
+    42,
+    43,
+    44
+  ]
+}
