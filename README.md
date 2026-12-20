@@ -49,7 +49,7 @@ Bounty and Nutella B-ready are **not** classes. Open Food Facts had too few usab
 | file | label | why ambiguous |
 |---|---|---|
 | data/test/skittles/skittles_036.jpg | skittles | yellow, resembles M&M's |
-| data/test/snickers/snickers_0xx.jpg | snickers | resembles mini Twix |
+| data/test/snickers/snickers_047.jpg | snickers | resembles mini Twix |
 
 ## Models and training
 - Architectures (torchvision): ResNet-18 (main pair); EfficientNet-B0, MobileNetV3-Large, ConvNeXt-Tiny (exploratory). Each in two modes: ImageNet-pretrained (fine-tuned) and random init (scratch). New 8-class head in all cases.
