@@ -77,7 +77,7 @@ Bounty and Nutella B-ready are **not** classes. Open Food Facts had too few usab
 The validation set has 233 images, so one error changes macro-F1 by about 0.004. Same-seed runs on a GPU are not bit-identical (e.g. EfficientNet-B0 scratch seed 42 gave 0.8814 in the lr grid and 0.9168 in the final run).
 
 ## Reproduce
-- Hardware: Google Colab, Tesla T4. Versions: torch 2.14.1, torchvision 0.29.1, scikit-learn 1.6.1, Python [see notebook cell 1].
+- Hardware: Google Colab, Tesla T4. Versions: torch 2.14.1, torchvision 0.29.1, scikit-learn 1.6.1, Python 3.13.18.
 - Seeds: 42, 43, 44 (global seed 42 for the data split).
 - Run `dl_main.ipynb` top to bottom in Colab with a T4 GPU (blocks marked "do not rerun" were already executed; their results are in `experiment_log.csv` and `outputs/preds/`).
 - `requirements.txt`: [TODO: pin versions]
